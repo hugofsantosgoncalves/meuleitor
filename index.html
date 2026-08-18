@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#191814" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MeuLeitor" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>MeuLeitor Scholar</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="css/app.css?v=6.4.0" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">MEULEITOR</div>
+        <h1 id="screenTitle">Biblioteca</h1>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="searchToggle" aria-label="Pesquisar">⌕</button>
+        <label class="icon-btn file-picker-label" aria-label="Importar livros" title="Importar">
+          <span aria-hidden="true">＋</span>
+          <input id="fileInput" class="native-file-input" type="file" multiple accept=".pdf,.docx,.epub,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip" aria-label="Escolher PDF, Word ou EPUB" />
+        </label>
+      </div>
+    </header>
+
+    <main id="mainContent" class="main-content">
+      <section id="libraryScreen" class="screen active">
+        <div id="installBanner" class="install-banner hidden">
+          <div><strong>Instalar no iPhone</strong><span>Safari → Partilhar → Adicionar ao ecrã principal</span></div>
+          <button id="dismissInstall">×</button>
+        </div>
+
+        <div class="continue-wrap" id="continueWrap"></div>
+
+        <div class="toolbar-row">
+          <div class="segmented" id="libraryFilters">
+            <button data-filter="all" class="active">Todos</button>
+            <button data-filter="reading">A ler</button>
+            <button data-filter="finished">Terminados</button>
+            <button data-filter="favorite">★</button>
+          </div>
+          <select id="sortSelect" class="select-compact" aria-label="Ordenar">
+            <option value="recent">Recentes</option>
+            <option value="title">Título</option>
+            <option value="author">Autor</option>
+            <option value="progress">Progresso</option>
+          </select>
+        </div>
+
+        <div id="librarySearch" class="search-panel hidden">
+          <input id="librarySearchInput" type="search" placeholder="Título, autor, etiqueta…" autocomplete="off" />
+        </div>
+
+        <div id="bookGrid" class="book-grid"></div>
+        <div id="emptyLibrary" class="empty-state hidden">
+          <div class="empty-icon">▤</div>
+          <h2>A tua biblioteca está vazia</h2>
+          <p>Importa PDF, Word (.docx) ou EPUB. Os livros ficam guardados localmente neste iPhone.</p>
+          <label class="primary file-picker-button" id="emptyImport">
+            Importar livros
+            <input id="emptyFileInput" class="native-file-input" type="file" multiple accept=".pdf,.docx,.epub,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip" aria-label="Escolher PDF, Word ou EPUB" />
+          </label>
+        </div>
+      </section>
+
+      <section id="searchScreen" class="screen">
+        <div class="panel">
+          <h2>Pesquisa na biblioteca</h2>
+          <div class="search-big">
+            <input id="globalQuery" type="search" placeholder="Ex.: envolvimento escolar, motivação intrínseca…" />
+            <button id="runGlobalSearch" class="primary">Pesquisar</button>
+          </div>
+          <div class="segmented wide" id="searchModes">
+            <button data-mode="literal">Literal</button>
+            <button data-mode="smart" class="active">Inteligente</button>
+          </div>
+          <p class="hint">A pesquisa inteligente é local: combina termos, formas próximas e relevância. Não envia os livros para servidores.</p>
+        </div>
+        <div id="globalResults" class="results-list"></div>
+      </section>
+
+      <section id="scholarScreen" class="screen">
+        <div class="panel scholar-hero">
+          <div class="eyebrow">SCHOLAR</div>
+          <h2>Perguntar à biblioteca</h2>
+          <textarea id="scholarQuestion" rows="4" placeholder="Ex.: Compara a forma como os autores abordam a motivação dos alunos."></textarea>
+          <div class="row gap">
+            <button id="scholarAll" class="primary grow">Analisar biblioteca</button>
+            <button id="scholarNotebook" class="secondary">Caderno</button>
+          </div>
+          <p class="hint">Na PWA, o Scholar funciona por recuperação e síntese extrativa local. Apresenta excertos verificáveis por obra e não inventa conteúdo.</p>
+        </div>
+        <div id="scholarResults" class="results-list"></div>
+      </section>
+
+      <section id="statsScreen" class="screen">
+        <div id="statsCards" class="stats-grid"></div>
+        <div class="panel">
+          <div class="row between"><h2>Objetivo diário</h2><strong id="goalLabel">30 min</strong></div>
+          <input id="dailyGoal" type="range" min="5" max="120" step="5" value="30" />
+          <div class="progress-track"><div id="dailyGoalBar" class="progress-fill"></div></div>
+          <p id="todayReadingLabel" class="hint"></p>
+        </div>
+        <div class="panel">
+          <h2>Últimos 7 dias</h2>
+          <div id="weekChart" class="week-chart"></div>
+        </div>
+      </section>
+
+      <section id="settingsScreen" class="screen">
+        <div class="panel">
+          <h2>Privacidade e dados</h2>
+          <div class="settings-list">
+            <button id="createBackup" class="setting-row"><span>💾 Criar backup completo</span><span>›</span></button>
+            <label class="setting-row"><span>↺ Restaurar backup</span><span>›</span><input id="restoreInput" hidden type="file" accept=".zip,application/zip" /></label>
+            <button id="exportNotebook" class="setting-row"><span>📝 Exportar caderno global</span><span>›</span></button>
+            <button id="setPin" class="setting-row"><span>🔒 Bloqueio por PIN</span><span id="pinStatus">Desativado</span></button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Armazenamento</h2>
+          <p id="storageInfo" class="hint">A calcular…</p>
+          <button id="requestPersistence" class="secondary full">Pedir armazenamento persistente</button>
+          <button id="openHelp" class="secondary full help-btn">Ajuda e instalação</button>
+        </div>
+        <div class="panel">
+          <h2>Sobre esta versão</h2>
+          <p><strong>MeuLeitor Scholar PWA 6.4 — Importação iPhone</strong></p>
+          <p class="hint">Sem Xcode, sem assinatura semanal e sem conta de programador. A aplicação foi preparada para utilização offline depois de uma primeira abertura completa com Internet. O OCR pode precisar de Internet na primeira utilização para descarregar componentes e modelos de língua.</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button data-screen="library" class="active"><span>▤</span><small>Biblioteca</small></button>
+      <button data-screen="search"><span>⌕</span><small>Pesquisa</small></button>
+      <button data-screen="scholar"><span>◇</span><small>Scholar</small></button>
+      <button data-screen="stats"><span>◫</span><small>Estatísticas</small></button>
+      <button data-screen="settings"><span>⚙</span><small>Definições</small></button>
+    </nav>
+  </div>
+
+  <div id="readerOverlay" class="overlay hidden">
+    <div class="reader-shell">
+      <header class="reader-topbar">
+        <button id="closeReader" class="icon-btn">‹</button>
+        <div class="reader-title-wrap"><strong id="readerTitle"></strong><small id="readerSubtitle"></small></div>
+        <button id="readerMenuBtn" class="icon-btn">•••</button>
+      </header>
+      <div id="readerTools" class="reader-tools">
+        <div id="pdfModeSwitch" class="reader-mode-switch hidden" aria-label="Modo de leitura PDF">
+          <button id="pdfBookMode" class="active">Livro</button>
+          <button id="pdfOriginalMode">Original</button>
+        </div>
+        <div id="textSizeTools" class="reader-size-tools">
+          <button id="fontSmaller" aria-label="Diminuir letra">A−</button>
+          <button id="readerAppearance" aria-label="Aspeto da leitura">Aa</button>
+          <button id="fontLarger" aria-label="Aumentar letra">A+</button>
+        </div>
+        <div id="pdfZoomTools" class="reader-size-tools hidden">
+          <button id="pdfZoomOut" aria-label="Diminuir PDF">−</button>
+          <button id="pdfFitWidth" aria-label="Ajustar à largura">↔</button>
+          <button id="pdfZoomIn" aria-label="Aumentar PDF">+</button>
+        </div>
+      </div>
+      <div id="readerMenu" class="reader-menu hidden">
+        <button id="toggleFavorite">☆ Favorito</button>
+        <button id="addNote">✎ Nota</button>
+        <button id="saveSelection">▰ Guardar seleção</button>
+        <button id="speakCurrent">▶ Ler em voz alta</button>
+        <button id="audioSettings">🎧 Voz natural</button>
+        <button id="stopSpeech">■ Parar voz</button>
+        <button id="ocrPage">◎ OCR da página</button>
+        <button id="bookInfo">ⓘ Dados do livro</button>
+      </div>
+      <div id="readerBody" class="reader-body"></div>
+      <div id="speechBar" class="speech-bar hidden" aria-live="polite">
+        <button id="speechPause" class="speech-mini" aria-label="Pausar ou retomar">⏸</button>
+        <div class="speech-copy"><strong>A ler em voz alta</strong><span id="speechNow">Preparado</span></div>
+        <button id="speechStopMini" class="speech-mini" aria-label="Parar leitura">■</button>
+      </div>
+      <footer id="readerControls" class="reader-controls">
+        <button id="prevPage">‹</button>
+        <div class="reader-progress-block"><span id="readerPosition">—</span><div class="progress-track"><div id="readerProgress" class="progress-fill"></div></div></div>
+        <button id="nextPage">›</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="row between"><h2 id="modalTitle"></h2><button id="modalClose" class="icon-btn">×</button></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="busy" class="busy hidden"><div class="spinner"></div><span id="busyText">A processar…</span></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.11.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/app.js?v=6.4.0"></script>
+</body>
+</html>

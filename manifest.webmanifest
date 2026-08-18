@@ -1,0 +1,31 @@
+{
+  "name": "MeuLeitor Scholar 6.3",
+  "short_name": "MeuLeitor",
+  "description": "Leitor pessoal tipo Kobo para PDF, Word e EPUB, com texto refluível melhorado, voz natural, ecrã acordado durante a leitura, funcionamento offline, pesquisa e ferramentas Scholar.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f0e8",
+  "theme_color": "#191814",
+  "categories": [
+    "books",
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
